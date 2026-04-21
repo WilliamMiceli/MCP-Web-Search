@@ -1,0 +1,142 @@
+{
+  "name": "mcp-web-search",
+  "displayName": "MCP Web Search",
+  "description": "Add web search providers like Brave Search as MCP providers",
+  "version": "0.0.1",
+  "publisher": "williammiceli",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "keywords": [
+    "mcp",
+    "search",
+    "brave",
+    "web search",
+    "model context protocol"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WilliamMiceli/MCP-Web-Search"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "type": "object",
+      "title": "MCP Web Search",
+      "properties": {
+        "mcpWebSearch.braveSearchApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Your Brave Search API key for web results."
+        },
+        "mcpWebSearch.braveAnswersApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Your Brave Answers API key for AI-generated answers."
+        },
+        "mcpWebSearch.resultCount": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Number of search results to return (1-1000)"
+        },
+        "mcpWebSearch.requestTimeout": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 1000,
+          "maximum": 30000,
+          "description": "Request timeout in milliseconds (1000-30000)"
+        },
+        "mcpWebSearch.maxHistorySize": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of recent searches to keep in history (1-100)"
+        },
+        "mcpWebSearch.activeProvider": {
+          "type": "string",
+          "default": "brave-search",
+          "enum": [
+            "brave-search",
+            "brave-answers"
+          ],
+          "description": "The active search provider to use (brave-search or brave-answers)."
+        },
+        "mcpWebSearch.providerOverrides": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Provider-specific setting overrides. Click **Edit in settings.json** to configure.\n\nExample:\n```json\n{\n  \"brave-search\": { \"resultCount\": 20 },\n  \"brave-answers\": { \"requestTimeout\": 20000 }\n}\n```"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "mcpWebSearch.search",
+        "title": "MCP Web Search: Search Web"
+      },
+      {
+        "command": "mcpWebSearch.searchRecent",
+        "title": "MCP Web Search: Recent Searches"
+      },
+      {
+        "command": "mcpWebSearch.clearHistory",
+        "title": "MCP Web Search: Clear History"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "mcpWebSearch.search",
+        "key": "ctrl+shift+s",
+        "mac": "cmd+shift+s",
+        "when": "editorTextFocus"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "mcpWebSearch.provider",
+        "label": "MCP Web Search"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && tsc -p ./tsconfig.server.json",
+    "watch": "tsc -watch -p ./",
+    "compile:server": "tsc -p ./tsconfig.server.json",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext .ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.0",
+    "@types/node": "20.x",
+    "@types/normalize-package-data": "^2.4.4",
+    "@types/sarif": "^2.1.7",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/test-electron": "^2.5.2",
+    "eslint": "^8.56.0",
+    "glob": "^8.1.0",
+    "mocha": "^10.0.0",
+    "typescript": "^5.3.2"
+  }
+}

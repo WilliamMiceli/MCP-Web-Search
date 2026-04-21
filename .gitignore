@@ -1,0 +1,23 @@
+# Build output
+out/
+
+# Dependencies
+node_modules/
+
+# VS Code test runner
+.vscode-test/
+
+# Packaged extension
+*.vsix
+
+# Environment / secrets
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
