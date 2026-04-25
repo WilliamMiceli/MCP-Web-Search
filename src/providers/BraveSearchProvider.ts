@@ -2,6 +2,23 @@ import * as vscode from 'vscode';
 import { SearchProvider, SearchResponse, SearchResult, SearchAnswer } from './SearchProvider';
 import { resolveProviderSettings } from '../settings';
 
+interface BraveWebResult {
+    title?: string;
+    url?: string;
+    description?: string;
+    [key: string]: unknown;
+}
+
+interface BraveApiSearchResponse {
+    web?: { results?: BraveWebResult[] };
+    summarizer?: {
+        key?: string;
+        summary?: string;
+        related_summarizers?: Array<{ key?: string }>;
+    };
+    [key: string]: unknown;
+}
+
 /**
  * Brave Search provider implementation.
  * Handles standard search results and AI answers (if available in the response).
@@ -50,7 +67,7 @@ export class BraveSearchProvider implements SearchProvider {
                 throw new Error(`Brave Search API error: ${response.status} ${response.statusText}`);
             }
 
-            const data = await response.json();
+            const data = await response.json() as BraveApiSearchResponse;
             return this.parseResponse(data);
         } catch (error) {
             clearTimeout(timeoutId);
@@ -65,9 +82,9 @@ export class BraveSearchProvider implements SearchProvider {
      * Parses the raw Brave API response into our standardized SearchResponse format.
      * Extracts web search result metadata and AI answers (if available).
      */
-    private parseResponse(data: any): SearchResponse {
+    private parseResponse(data: BraveApiSearchResponse): SearchResponse {
         // Parse standard web search result metadata
-        const results: SearchResult[] = (data.web?.results || []).map((r: any) => ({
+        const results: SearchResult[] = (data.web?.results || []).map((r) => ({
             title: r.title || '',
             url: r.url || '',
             description: r.description || '',
@@ -80,7 +97,7 @@ export class BraveSearchProvider implements SearchProvider {
             answers.push({
                 question: data.summarizer.key || '',
                 answer: data.summarizer.summary || '',
-                sources: data.summarizer.related_summarizers?.map((s: any) => s.key) || []
+                sources: data.summarizer.related_summarizers?.map((s) => s.key ?? '') || []
             });
         }
 

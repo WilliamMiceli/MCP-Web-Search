@@ -293,15 +293,15 @@ async function showSearchResults(response: SearchResponse, query: string) {
  * @param response - The standardized search response.
  * @returns Object containing any unparsed data from the raw response.
  */
-function getUnparsedData(response: SearchResponse): any {
-    const raw = response.rawResponse;
+function getUnparsedData(response: SearchResponse): Record<string, unknown> {
+    const raw = response.rawResponse as Record<string, unknown> | undefined;
     if (!raw) {
         return { note: "No raw response data available." };
     }
 
     // Filter out keys that we've already parsed and displayed
     const parsedKeys = new Set(['web', 'summarizer']);
-    const unparsed: any = {};
+    const unparsed: Record<string, unknown> = {};
 
     for (const key of Object.keys(raw)) {
         if (!parsedKeys.has(key)) {
@@ -310,12 +310,13 @@ function getUnparsedData(response: SearchResponse): any {
     }
 
     // Also include unparsed data within the 'web' section if present
-    if (raw.web) {
+    if (raw['web']) {
         const webParsedKeys = new Set(['results']);
-        const unparsedWeb: any = {};
-        for (const key of Object.keys(raw.web)) {
+        const unparsedWeb: Record<string, unknown> = {};
+        const rawWeb = raw['web'] as Record<string, unknown>;
+        for (const key of Object.keys(rawWeb)) {
             if (!webParsedKeys.has(key)) {
-                unparsedWeb[key] = raw.web[key];
+                unparsedWeb[key] = rawWeb[key];
             }
         }
         if (Object.keys(unparsedWeb).length > 0) {

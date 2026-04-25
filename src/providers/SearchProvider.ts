@@ -12,7 +12,7 @@ export interface SearchResult {
     /**
      * Raw data for this specific result from the provider (useful for debugging).
      */
-    rawData?: any;
+    rawData?: unknown;
 }
 
 /**
@@ -34,7 +34,7 @@ export interface SearchResponse {
     /**
      * Raw response data from the provider (useful for debugging).
      */
-    rawResponse?: any;
+    rawResponse?: unknown;
 }
 
 /**

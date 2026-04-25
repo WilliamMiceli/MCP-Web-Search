@@ -18,7 +18,17 @@ const BRAVE_ANSWERS_API_KEY = process.env.BRAVE_ANSWERS_API_KEY || '';
 const RESULT_COUNT = Number.parseInt(process.env.RESULT_COUNT || '10', 10);
 const REQUEST_TIMEOUT = Number.parseInt(process.env.REQUEST_TIMEOUT || '10000', 10);
 
-async function performBraveSearch(query: string, apiKey: string, endpoint: string): Promise<any> {
+interface BraveSearchData {
+    web?: {
+        results?: Array<{ title?: string; url?: string; description?: string }>;
+    };
+}
+
+interface BraveAnswersData {
+    choices?: Array<{ message?: { content?: string } }>;
+}
+
+async function performBraveSearch(query: string, apiKey: string, endpoint: string): Promise<BraveSearchData> {
     const url = new URL(`https://api.search.brave.com/res/v1/${endpoint}/search`);
     url.searchParams.set('q', query);
     if (endpoint === 'web') {
@@ -53,7 +63,7 @@ async function performBraveSearch(query: string, apiKey: string, endpoint: strin
             throw new Error(`Brave API error: ${response.status} ${response.statusText}`);
         }
 
-        return await response.json();
+        return await response.json() as BraveSearchData;
     } catch (error) {
         clearTimeout(timeoutId);
         if (error instanceof Error && error.name === 'AbortError') {
@@ -63,7 +73,7 @@ async function performBraveSearch(query: string, apiKey: string, endpoint: strin
     }
 }
 
-async function performBraveAnswer(question: string, apiKey: string): Promise<any> {
+async function performBraveAnswer(question: string, apiKey: string): Promise<BraveAnswersData> {
     const url = 'https://api.search.brave.com/res/v1/chat/completions';
 
     const controller = new AbortController();
@@ -100,7 +110,7 @@ async function performBraveAnswer(question: string, apiKey: string): Promise<any
             throw new Error(`Brave Answers API error: ${response.status} ${response.statusText}`);
         }
 
-        return await response.json();
+        return await response.json() as BraveAnswersData;
     } catch (error) {
         clearTimeout(timeoutId);
         if (error instanceof Error && error.name === 'AbortError') {
@@ -143,7 +153,7 @@ async function main() {
                     };
                 }
 
-                const formattedResults = results.map((r: any, i: number) =>
+                const formattedResults = results.map((r, i: number) =>
                     `${i + 1}. **${r.title}**\n   URL: ${r.url}\n   ${r.description}`
                 ).join('\n\n');
 

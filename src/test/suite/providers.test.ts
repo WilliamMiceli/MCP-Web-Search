@@ -1,4 +1,5 @@
 import * as assert from 'node:assert';
+import * as vscode from 'vscode';
 import { getProviderById, getAvailableProviders, PROVIDER_REGISTRY } from '../../providers';
 
 suite('Providers Test Suite', () => {
@@ -49,7 +50,7 @@ suite('Providers Test Suite', () => {
 
 		const mockConfig = {
 			get: (key: string) => key === 'braveSearchApiKey' ? '' : undefined
-		} as any;
+		} as unknown as vscode.WorkspaceConfiguration;
 
 		await assert.rejects(
 			() => provider!.search('test query', mockConfig),
@@ -66,7 +67,7 @@ suite('Providers Test Suite', () => {
 
 		const mockConfig = {
 			get: (key: string) => key === 'braveAnswersApiKey' ? '' : undefined
-		} as any;
+		} as unknown as vscode.WorkspaceConfiguration;
 
 		await assert.rejects(
 			() => provider!.search('test query', mockConfig),
@@ -89,7 +90,7 @@ suite('Providers Test Suite', () => {
 
 		const mockConfig = {
 			get: (key: string) => key === 'braveAnswersApiKey' ? apiKey : undefined
-		} as any;
+		} as unknown as vscode.WorkspaceConfiguration;
 
 		const response = await provider!.search('What is TypeScript?', mockConfig);
 

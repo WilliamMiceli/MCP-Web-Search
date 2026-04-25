@@ -2,6 +2,12 @@ import * as vscode from 'vscode';
 import { SearchProvider, SearchResponse, SearchAnswer } from './SearchProvider';
 import { resolveProviderSettings } from '../settings';
 
+interface BraveApiAnswersResponse {
+    choices?: Array<{
+        message?: { content?: string };
+    }>;
+}
+
 /**
  * Brave Answers provider implementation.
  * Handles Brave's AI summary/answer service (requires separate API key).
@@ -54,7 +60,7 @@ export class BraveAnswersProvider implements SearchProvider {
                 throw new Error(`Brave Answers API error: ${response.status} ${response.statusText}`);
             }
 
-            const data = await response.json();
+            const data = await response.json() as BraveApiAnswersResponse;
             return this.parseResponse(data, query);
         } catch (error) {
             clearTimeout(timeoutId);
@@ -69,7 +75,7 @@ export class BraveAnswersProvider implements SearchProvider {
      * Parses the raw Brave Answers API response into our standardized SearchResponse format.
      * This provider only returns AI answers, no standard web results.
      */
-    private parseResponse(data: any, question: string): SearchResponse {
+    private parseResponse(data: BraveApiAnswersResponse, question: string): SearchResponse {
         const answers: SearchAnswer[] = [];
 
         // Chat completions API returns choices array with message content
