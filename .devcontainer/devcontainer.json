@@ -1,0 +1,32 @@
+{
+    "name": "MCP Web Search",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+
+    "features": {
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "none",
+            "npmVersion": "latest"
+        }
+    },
+
+    "postCreateCommand": "npm ci",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "dbaeumer.vscode-eslint",
+                "ms-vscode.extension-test-runner",
+                "esbenp.prettier-vscode"
+            ],
+            "settings": {
+                "js/ts.tsdk.path": "node_modules/typescript/lib"
+            }
+        }
+    },
+
+    "remoteEnv": {
+        "BRAVE_SEARCH_API_KEY": "${localEnv:BRAVE_SEARCH_API_KEY}",
+        "BRAVE_ANSWERS_API_KEY": "${localEnv:BRAVE_ANSWERS_API_KEY}"
+    }
+}

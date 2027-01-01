@@ -1,6 +1,6 @@
 import * as path from 'node:path';
 import Mocha from 'mocha';
-import * as glob from 'glob';
+import { globSync } from 'glob';
 
 export function run(): Promise<void> {
 	// Create the mocha test
@@ -14,7 +14,7 @@ export function run(): Promise<void> {
 	return new Promise<void>((resolve, reject) => {
 		try {
 			// Find all test files
-			const files = glob.sync('**/**.test.js', { cwd: testsRoot });
+			const files = globSync('**/**.test.js', { cwd: testsRoot });
 
 			// Add files to the test suite
 			files.forEach(f => mocha.addFile(path.resolve(testsRoot, f)));
